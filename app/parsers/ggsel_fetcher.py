@@ -219,7 +219,7 @@ class GGSelFetcher:
         return _CategorySource(
             slug=segments[1],
             language=language,
-            currency="wmz" if language == "en" else "wmr",
+            currency="USD" if language == "en" else "RUB",
         )
 
     def _read_category_page(
