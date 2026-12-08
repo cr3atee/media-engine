@@ -25,6 +25,27 @@ The older fixture browser suite stops on its pre-existing obsolete `.resolve`
 button selector; it is not claimed fully passed or repaired by this copy task.
 The existing Starlette/httpx warning remains.
 
+### Cabinet Regression Follow-up (2026-12-08)
+
+The separate follow-up repairs only the browser verifier, not application
+behavior. Its obsolete `.resolve` button queries now target the current
+`resolve-existing` radio choice. Unsafe source-link checks distinguish outbound
+links from the legitimate internal activation-review link. Generic first-dialog
+queries now name `#decisionDialog`, since activation review has its own dialog.
+No assertion was removed, no source URL was made trusted and no business
+validation was weakened to make the test pass.
+
+The complete suite now passes **79 browser checks**, using intercepted API
+fixtures only: authentication errors, tenant permissions, lifecycle confirmations,
+safe source links, exact canonical target, escaped titles, queue filters, required
+facts, cancel/Escape/focus trapping, conflict/ambiguous retry, 200% native zoom,
+800/390/320 px layouts, reduced motion, category/name validation, logout,
+permission revocation and stale responses across tenants/sessions. No real
+repository writes or marketplace requests were performed. Desktop/mobile/dialog
+screenshots were inspected. JS syntax and `git diff --check` pass. This is browser
+emulation, not physical-device or screen-reader certification; previous full
+Python-suite results above are historical for the application cleanup.
+
 ## Candidate Source Recheck (2026-11-27)
 
 Read-only recheck of the nine private candidates found six description pages

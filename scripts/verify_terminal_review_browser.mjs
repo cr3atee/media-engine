@@ -186,7 +186,7 @@ async function until(expression) {
     await new Promise(resolve => setTimeout(resolve, 80));
   }
   await screenshot("failure");
-  console.error(await evaluate('({focus: document.activeElement.outerHTML, dialog: document.querySelector("dialog").open, errors: [...document.querySelectorAll(".card-message")].map(el=>el.textContent)})'));
+  console.error(await evaluate('({focus: document.activeElement.outerHTML, dialog: document.querySelector("#decisionDialog").open, errors: [...document.querySelectorAll(".card-message")].map(el=>el.textContent)})'));
   throw new Error(`Timed out: ${expression}`);
 }
 async function check(name, expression) {
@@ -320,7 +320,7 @@ try {
   await check("source and exact target separated", `document.querySelector('${source} .review-source').textContent.includes('цифровой ключ') && document.querySelector('${source} .candidate-link').textContent.includes('${canonical}')`);
   await check("source category evidence is visible", `document.querySelector('${source} .review-source').textContent.includes('Ключи для игр · ID 28831') && document.querySelector('${candidateSource} .review-source').textContent.includes('Не указана площадкой')`);
   await check("external source is on source side only", `!!document.querySelector('${source} .review-source a') && !document.querySelector('${source} .candidate-link a')`);
-  await check("unsafe source omitted and no target disabled", '!document.querySelector("[data-external-id=fixture-missing] a") && document.querySelector("[data-external-id=fixture-missing] .resolve").disabled');
+  await check("unsafe source omitted and no target disabled", '!document.querySelector("[data-external-id=fixture-missing] .review-source a[href^=https]") && !document.querySelector("[data-external-id=fixture-missing] a[href^=javascript]") && document.querySelector("[data-external-id=fixture-missing] input[value=resolve-existing]").disabled');
   await check("titles escaped not interpreted", 'document.querySelector("[data-external-id=fixture-review] h3").textContent.includes("<тест>") && !document.querySelector("тест")');
   await evaluate('window.scrollTo(0,0)');
   await check("first review visible without opening statistics", 'document.querySelector(".review-card").getBoundingClientRect().top < innerHeight && !document.querySelector(".workspace-overview").open');
@@ -334,14 +334,14 @@ try {
   await chooseDecision(candidateSource, "reject-candidate");
   await check("rejection explains required reason before submit", `document.querySelector('${candidateSource} textarea').required && document.querySelector('${candidateSource} [data-reason-label]').textContent.includes('различаются') && document.querySelector('${candidateSource} [data-reason-hint]').textContent.includes('платформу')`);
   await click(`${candidateSource} [data-submit-decision]`);
-  await check("rejection requires explanation", `document.querySelector('${candidateSource} .reason-error').textContent.includes('различие') && document.activeElement.matches('${candidateSource} .review-reason') && !document.querySelector("dialog").open`);
+  await check("rejection requires explanation", `document.querySelector('${candidateSource} .reason-error').textContent.includes('различие') && document.activeElement.matches('${candidateSource} .review-reason') && !document.querySelector("#decisionDialog").open`);
   await chooseDecision(candidateSource, "confirm-candidate");
   await check("candidate confirmation makes comment optional", `!document.querySelector('${candidateSource} textarea').required && document.querySelector('${candidateSource} [data-reason-requirement]').textContent === 'Необязательно'`);
   await click(`${candidateSource} [data-submit-decision]`);
-  await until('document.querySelector("dialog").open');
+  await until('document.querySelector("#decisionDialog").open');
   await check("candidate confirm uses exact target too", `document.querySelector('#decisionTargetId').textContent.includes('${canonical}') && document.querySelector('#decisionFacts').textContent.includes('не добавлен')`);
   await key("Escape", "Escape", 27);
-  await until('!document.querySelector("dialog").open');
+  await until('!document.querySelector("#decisionDialog").open');
   await chooseDecision(source, "resolve-existing");
   await check("link explains required facts before submit", `document.querySelector('${source} textarea').required && document.querySelector('${source} [data-reason-label]').textContent.includes('один товар') && document.querySelector('${source} [data-reason-hint]').textContent.includes('Java + Bedrock')`);
   await click(`${source} [data-submit-decision]`);
@@ -382,10 +382,10 @@ try {
   await check("native 200 percent zoom applied", `devicePixelRatio >= ${ratio * 1.9}`);
   await check("zoomed workspace has no horizontal scroll", 'document.documentElement.scrollWidth <= innerWidth');
   await openResolve();
-  await check("zoomed dialog retains accessible actions", 'document.querySelector("dialog").getBoundingClientRect().right <= innerWidth && document.querySelector("#decisionConfirm").getBoundingClientRect().height >= 44');
+  await check("zoomed dialog retains accessible actions", 'document.querySelector("#decisionDialog").getBoundingClientRect().right <= innerWidth && document.querySelector("#decisionConfirm").getBoundingClientRect().height >= 44');
   await screenshot("08-dialog-zoom200");
   await key("Escape", "Escape", 27);
-  await until('!document.querySelector("dialog").open');
+  await until('!document.querySelector("#decisionDialog").open');
   await setBrowserZoom(originalZoom);
   for (const width of [800, 390, 320]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -393,10 +393,10 @@ try {
     await evaluate(`document.querySelector('${source}').scrollIntoView({block:'start'})`);
     await screenshot(`05-pair-${width}`);
     await openResolve();
-    await check(`dialog fits at ${width}`, 'document.querySelector("dialog").getBoundingClientRect().right <= innerWidth && document.querySelector("dialog").getBoundingClientRect().left >= 0');
+    await check(`dialog fits at ${width}`, 'document.querySelector("#decisionDialog").getBoundingClientRect().right <= innerWidth && document.querySelector("#decisionDialog").getBoundingClientRect().left >= 0');
     await screenshot(`06-dialog-${width}`);
     await key("Escape", "Escape", 27);
-    await until('!document.querySelector("dialog").open');
+    await until('!document.querySelector("#decisionDialog").open');
   }
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   await check("reduced motion disables transitions", 'getComputedStyle(document.querySelector("#reloadButton")).transitionDuration === "0s"');
@@ -410,21 +410,21 @@ try {
   await check("new product exposes editable canonical name", `!document.querySelector('${missingSource} [data-canonical-name-field]').hidden && document.querySelector('${missingSource} .review-canonical-name').required && document.querySelector('${missingSource} .review-canonical-name').value.length > 0`);
   await check("new product choice makes comment optional", `!document.querySelector('${missingSource} textarea').required && document.querySelector('${missingSource} [data-reason-label]').textContent.includes('созданию')`);
   await click(`${missingSource} [data-submit-decision]`);
-  await check("missing category is rejected before confirmation", `!document.querySelector("dialog").open && document.querySelector('${missingSource} .category-error').textContent.includes('пяти категорий') && document.activeElement.matches('${missingSource} .review-category')`);
+  await check("missing category is rejected before confirmation", `!document.querySelector("#decisionDialog").open && document.querySelector('${missingSource} .category-error').textContent.includes('пяти категорий') && document.activeElement.matches('${missingSource} .review-category')`);
   await chooseCategory(missingSource);
   await evaluate(`document.querySelector('${missingSource} .review-canonical-name').value=''`);
   await click(`${missingSource} [data-submit-decision]`);
-  await check("missing canonical name is rejected before confirmation", `!document.querySelector("dialog").open && document.querySelector('${missingSource} .canonical-name-error').textContent.length > 0 && document.activeElement.matches('${missingSource} .review-canonical-name')`);
+  await check("missing canonical name is rejected before confirmation", `!document.querySelector("#decisionDialog").open && document.querySelector('${missingSource} .canonical-name-error').textContent.length > 0 && document.activeElement.matches('${missingSource} .review-canonical-name')`);
   await evaluate(`document.querySelector('${missingSource} .review-canonical-name').value='Launch Product - 1 month';document.querySelector('${missingSource} .review-canonical-name').dispatchEvent(new Event("input", {bubbles:true}))`);
   await click(`${missingSource} [data-submit-decision]`);
-  await until('document.querySelector("dialog").open');
+  await until('document.querySelector("#decisionDialog").open');
   await check("create names product and selected category", 'document.querySelector("#decisionTargetLabel").textContent === "Новый товар" && document.querySelector("#decisionTarget").textContent === "Launch Product - 1 month" && document.querySelector("#decisionTargetId").textContent.includes("Игры и предметы") && document.querySelector("#decisionFacts").textContent.includes("не добавлен")');
   mutationStatus = 503;
   await submit();
   await until('document.querySelector("[data-external-id=fixture-missing] .card-message").textContent.length > 0');
   assert.equal(JSON.parse(mutations.at(-1).postData).category, "games"); checks++;
   assert.equal(JSON.parse(mutations.at(-1).postData).canonical_name, "Launch Product - 1 month"); checks++;
-  await check("failure does not enable unavailable target", 'document.querySelector("[data-external-id=fixture-missing] .resolve").disabled');
+  await check("failure does not enable unavailable target", 'document.querySelector("[data-external-id=fixture-missing] input[value=resolve-existing]").disabled');
   mutationStatus = 200;
   await openDecision(missingSource, "create-product");
   await submit();
