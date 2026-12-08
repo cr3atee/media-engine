@@ -82,10 +82,7 @@
 .cabinet-nav::-webkit-scrollbar { display: none; }
 .cabinet-status { flex: 0 0 auto; margin-left: auto; color: var(--muted); font-size: 13px; white-space: nowrap; }
 .cabinet-status.error { color: var(--error); }
-.review-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .5fr); align-items: end; gap: 48px; padding: 36px 0 28px; }
-.review-intro .lead { margin-top: 14px; max-width: 580px; color: var(--muted); }
-.review-rule { border-left: 2px solid var(--accent); padding-left: 20px; font-size: 14px; }
-.review-rule p { color: var(--muted); margin-top: 6px; }
+.review-intro { padding: 28px 0 12px; }
 .review-authenticated .review-intro { display: none; }
 .auth-layout { margin-top: 24px; }
 .auth-layout:has(.login-card:not([hidden])) { display: flex; justify-content: center; }

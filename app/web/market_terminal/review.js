@@ -658,7 +658,7 @@ function candidateCard(candidate) {
     <div class="review-source">
     <div class="review-card-header">
       <div>
-        <span class="review-card-kicker">${brandMark(candidate.marketplace)} Объявление · ${escapeHtml(candidate.marketplace)}</span>
+        <span class="review-card-kicker">${brandMark(candidate.marketplace)}</span>
         <h3>${escapeHtml(candidate.offer_title)}</h3>
       </div>
       <span class="confidence-badge">Сходство ${formatSimilarity(candidate.similarity)}</span>
@@ -749,7 +749,7 @@ function proposalCard(proposal) {
     <div class="review-source">
     <div class="review-card-header">
       <div>
-        <span class="review-card-kicker">${brandMark(proposal.marketplace)} Объявление · ${escapeHtml(proposal.marketplace)}</span>
+        <span class="review-card-kicker">${brandMark(proposal.marketplace)}</span>
         <h3>${escapeHtml(proposal.proposed_name)}</h3>
       </div>
       <span class="confidence-badge">Сходство ${formatSimilarity(proposal.nearest_similarity)}</span>
@@ -1338,7 +1338,6 @@ function proposalCandidateHtml(proposal) {
       <span>
         <span class="review-card-kicker">Товар каталога для связи</span>
         <strong>${escapeHtml(proposal.nearest_canonical_product_name)}</strong>
-        <small>Целевой товар для связи · сходство ${formatSimilarity(proposal.nearest_similarity)}</small>
         <small>ID: ${escapeHtml(proposal.nearest_canonical_product_id)}</small>
       </span>
     </div>

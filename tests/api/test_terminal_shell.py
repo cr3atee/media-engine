@@ -40,7 +40,7 @@ def test_market_terminal_shell_is_served() -> None:
         )
         assert "Market Terminal" in response.text
         assert "Цифровые товары." in response.text
-        assert "Находите подписки и сервисы" in response.text
+        assert "Находите подписки и сервисы" not in response.text
         assert 'id="catalogView"' in response.text
         assert 'id="backToCatalog"' in response.text
         assert 'href="/terminal/review">Кабинет продавца</a>' in response.text
@@ -82,6 +82,34 @@ def test_market_terminal_shell_is_served() -> None:
         assert 'id="previewTools"' not in response.text
         assert 'id="roleSelect"' not in response.text
         assert 'type="module" src="/terminal/app.js"' in response.text
+
+
+def test_terminal_copy_is_concise_without_removing_safety_controls() -> None:
+    client = _client()
+    catalog = client.get("/terminal").text
+    review = client.get("/terminal/review").text
+    for text in (
+        "Управляйте каталогом и доступом в одном месте",
+        "Правило проверки",
+        "Причина сохранится в неизменяемом журнале",
+        "Пограничные совпадения",
+        "Названия объявлений не используются для автоматического угадывания",
+    ):
+        assert text not in review
+    assert "Подписки, игры и сервисы" not in catalog
+    for text in (
+        'id="decisionConfirm"',
+        'id="decisionFacts"',
+        'id="activationConfirmation"',
+        "Не вводите ключи и пароли",
+        "Последнего активного администратора нельзя понизить",
+        'id="loginMessage"',
+    ):
+        assert text in review
+    assert (
+        "Условия активации проверены не полностью"
+        in client.get("/terminal/app.js").text
+    )
 
 
 def test_market_terminal_static_assets_are_served() -> None:
