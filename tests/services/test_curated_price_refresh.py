@@ -201,6 +201,74 @@ def test_invalid_quote_preserves_price_and_history(change: dict[str, object]) ->
 
 
 @pytest.mark.parametrize(
+    "url,allowed",
+    [
+        ("https://ggsel.net/en/catalog/product/english-title-100", True),
+        ("https://ggsel.net/catalog/product/russian-title-100", True),
+        ("https://www.ggsel.net/en/catalog/product/english-title-100", True),
+        ("https://ggsel.net/en/catalog/product/another-item-101", False),
+        ("https://ggsel.net/en/catalog/product/another-item-1100", False),
+        ("https://ggsel.net/en/catalog/product/another-item-100?variant=other", False),
+        ("https://ggsel.net/en/catalog/product/another-item-100#other", False),
+        ("https://ggsel.net/en/catalog/product/another-item-100/", False),
+        ("https://ggsel.net/en/catalog/product/%2e%2e-100", False),
+        ("https://ggsel.net/en/catalog/product/a/../other-100", False),
+        ("https://ggsel.net.evil.test/en/catalog/product/title-100", False),
+        ("https://evil.test/en/catalog/product/title-100", False),
+        ("https://user:secret@ggsel.net/en/catalog/product/title-100", False),
+        ("https://ggsel.net:8443/en/catalog/product/title-100", False),
+        ("http://ggsel.net/en/catalog/product/title-100", False),
+        (None, False),
+    ],
+)
+def test_ggsel_slug_change_only_preserves_reviewed_metadata(
+    url: str | None, allowed: bool
+) -> None:
+    async def scenario() -> None:
+        provider, initial = await _seed()
+        old = replace(initial, url="https://ggsel.net/en/catalog/product/old-title-100")
+        await provider.offers.save(TENANT, old)
+        fresh = replace(old, url=url, price=Decimal("80"))
+        if allowed:
+            await _run(provider, (fresh,))
+            expected = replace(old, price=Decimal("80"))
+            snapshot = await provider.price_history.get_last(TENANT, "ggsel", "100")
+            assert snapshot is not None and snapshot.price == Decimal("80")
+        else:
+            with pytest.raises(PriceRefreshScopeError):
+                await _run(provider, (fresh,))
+            expected = old
+            assert await provider.price_history.get_last(TENANT, "ggsel", "100") is None
+        assert await provider.offers.get_by_identity(TENANT, "ggsel", "100") == expected
+
+    asyncio.run(scenario())
+
+
+def test_slug_exception_does_not_allow_title_or_seller_changes() -> None:
+    async def scenario() -> None:
+        provider, initial = await _seed()
+        old = replace(initial, url="https://ggsel.net/en/catalog/product/old-title-100")
+        await provider.offers.save(TENANT, old)
+        for changed in (
+            replace(old, title="changed"),
+            replace(old, seller_id="changed"),
+            replace(old, seller_name="changed"),
+            replace(old, source_category_id="changed"),
+        ):
+            fresh = replace(
+                changed,
+                url="https://ggsel.net/en/catalog/product/new-title-100",
+                price=Decimal("80"),
+            )
+            with pytest.raises(PriceRefreshScopeError):
+                await _run(provider, (fresh,))
+        assert await provider.offers.get_by_identity(TENANT, "ggsel", "100") == old
+        assert await provider.price_history.get_last(TENANT, "ggsel", "100") is None
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
     "case",
     [
         "missing",

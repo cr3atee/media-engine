@@ -4,6 +4,43 @@ Initial launch verified on 2026-11-22; bounded price-refresh update verified on
 2026-11-25. The user explicitly selected a local launch, not a VDS or
 public-domain deployment. Dated publication prices below are historical.
 
+## Same-Identity GGSEL URL Recovery (2026-12-08)
+
+A read-only four-source diagnosis confirms Spotify GGSEL `102361507` is still
+present in a complete 531-item response: title, seller, category and currency
+are identical, but the English URL slug changed. ExitLag `5077855` also changes
+its title (Russia instead of Russia plus other countries); Duolingo GGSEL
+`103585387` and Spotify FunPay `79355854` are absent from their respective
+29-/1504-item responses. Absence from the returned listing is not proof of
+permanent deletion. No source was silently replaced or retired.
+
+The reviewed-price merge now permits a narrow same-identity GGSEL URL exception:
+both URLs must be HTTPS, exact trusted GGSEL hosts, no credentials/nonstandard
+port/query/fragment, and a canonical product path with the exact same numeric
+ID suffix. Only the slug/language can differ; title/seller/category/currency,
+active source mapping, ownership and row-lock checks remain mandatory. Other
+marketplaces do not receive this exception. The original saved URL and all
+reviewed metadata/conditions are retained, not rewritten to the new source URL.
+
+An actual single-source Spotify GGSEL run now persisted one real observation
+at `250 RUB`, with no new event/product/link or deactivation. Its public offer
+reports observation `2026-12-08T04:55:41.413180Z` and no unresolved source-failure
+timestamp. The older failing FunPay quote remains distinctly marked. Combined
+with the preceding two FunPay successes, three exact sources have fresh evidence;
+this is not a new successful six-of-six batch or periodic-worker guarantee.
+ExitLag title drift stays blocked; the two missing offers stay unconfirmed.
+
+Verification: focused runner tests `79 passed`; full Pytest `1048 passed, 66
+skipped`, MyPy `588`, changed-file Ruff/format pass. URL regression cases cover
+valid translated slugs and wrong IDs, deceptive hosts, credentials, query/
+fragment variants, traversal, ports, schemes and missing URLs. Title/seller/
+category changes still fail and preserve price/history. A fresh retained-catalog
+backup was restored into a separate disposable DB: **68 PostgreSQL checks** pass,
+including translated-slug price-only merges preserving old URLs, atomic rollback,
+concurrent condition review/unlink, Scheduler and fresh-engine persistence.
+The disposable DB was removed; working databases/volume and backup retained.
+No migrations, dependencies, AI/Telegram calls, UI redesign or approval bypass.
+
 ## Source Refresh Recheck (2026-12-08)
 
 Attempting to prepare the November shortlist exposed a real GGSEL API change:

@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import re
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
+from urllib.parse import urlsplit
 from uuid import UUID
 
 from app.domain.marketplace import Marketplace
@@ -259,11 +261,11 @@ class MarketplaceApplicationRunner:
                 or not fresh.price.is_finite()
                 or fresh.price <= 0
                 or fresh.currency != stored.currency
+                or not _reviewed_url_matches(stored, fresh)
                 or any(
                     getattr(fresh, name) != getattr(stored, name)
                     for name in (
                         "title",
-                        "url",
                         "seller_id",
                         "seller_name",
                         "source_category_id",
@@ -275,6 +277,49 @@ class MarketplaceApplicationRunner:
                 )
             selected.append(replace(stored, price=fresh.price))
         return tuple(selected)
+
+
+def _reviewed_url_matches(stored: ParsedOffer, fresh: ParsedOffer) -> bool:
+    """Allow only GGSEL slug/language changes for the same stable product ID.
+
+    This does not authorize metadata updates: the saved URL, title, seller,
+    classification and activation conditions are preserved by the price merge.
+    """
+    if stored.url == fresh.url:
+        return True
+    identity = stored.external_id
+    if (
+        stored.marketplace != "ggsel"
+        or fresh.marketplace != "ggsel"
+        or not identity
+        or not identity.isascii()
+        or not identity.isdigit()
+        or fresh.external_id != identity
+    ):
+        return False
+    for value in (stored.url, fresh.url):
+        if not value:
+            return False
+        try:
+            url = urlsplit(value)
+            if (
+                url.scheme != "https"
+                or url.hostname not in {"ggsel.net", "www.ggsel.net"}
+                or url.username is not None
+                or url.password is not None
+                or url.port not in {None, 443}
+                or url.query
+                or url.fragment
+                or re.fullmatch(
+                    rf"/(?:en/)?catalog/product/[a-zA-Z0-9][a-zA-Z0-9-]*-{identity}",
+                    url.path,
+                )
+                is None
+            ):
+                return False
+        except ValueError:
+            return False
+    return True
 
 
 def _utc_now() -> datetime:

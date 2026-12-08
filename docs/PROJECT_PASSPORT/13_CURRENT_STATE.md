@@ -6,6 +6,20 @@ This document records the current implementation state of MediaEngine.
 
 ## Source Verification Update (2026-12-08)
 
+A later exact-ID diagnosis and narrow URL recovery restored GGSEL Spotify:
+its slug changed but stable ID/title/seller/category/currency did not. The price
+merge now accepts only trusted canonical same-ID GGSEL slug/language changes,
+retaining the saved URL, metadata, links and conditions. A real `250 RUB`
+observation at `2026-12-08T04:55:41.413180Z` clears its public failure evidence;
+the old failing FunPay quote remains marked. Three sources now have fresh
+evidence across the separate runs, not a fully successful six-source batch.
+ExitLag title drift remains blocked; original GGSEL Duolingo and FunPay Spotify
+are missing from their current returned listings, not automatically replaced.
+Current checks: `1048 passed, 66 skipped`, focused `79`, MyPy `588`, isolated
+restored PostgreSQL `68/68`, Ruff/format. Public scope stays three products/six
+links. No new seller, source metadata or condition approval occurred. The earlier
+currency-only results below are historical for that increment.
+
 GGSEL category currency parameter repaired after real HTTP 422 validation:
 the API accepts ISO `USD`/`RUB`, not legacy `wmz`/`wmr`. Raw price normalization
 and reviewed-source guards stay unchanged. Full tests `1031 passed, 66 skipped`,
