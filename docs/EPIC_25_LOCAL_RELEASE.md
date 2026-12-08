@@ -249,6 +249,45 @@ Results:
 
 ## Restart
 
+### Repeatable Windows Launch (2026-12-08)
+
+With the two existing connection URLs supplied locally (not committed), run:
+
+```powershell
+$env:EPIC25_PRICE_REFRESH_DATABASE_URL = '<existing loopback public catalog URL>'
+$env:EPIC25_CANDIDATE_REVIEW_DATABASE_URL = '<existing loopback private review URL>'
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start_local_catalog.ps1 -OpenBrowser
+```
+
+Execution-policy bypass applies only to that child PowerShell process; no
+machine/user policy is modified. The launcher validates the exact retained
+database names and port 55435 before startup, starts Docker Desktop if needed,
+and starts only the retained PostgreSQL container. It never creates a volume,
+database, migration, seed, account, approval or marketplace request. It checks
+both internal PostgreSQL readiness and its Windows TCP port. Occupied/unhealthy
+API ports are reported, not killed. Running ready APIs and the encrypted public
+signing key are preserved on repeated launch. Environment overrides are restored
+in the caller. Telegram delivery is disabled in newly started API processes.
+
+On this machine, issuing `docker start` on an already running container caused
+its Windows port mapping to disappear. The launcher now inspects running state
+first and avoids that operation. The retained container was restarted once to
+restore the port; data were not recreated. Existing APIs recovered normally.
+If the TCP check fails later, restart only the retained container and rerun.
+
+Verified: both APIs ready, repeat invocation retains listener PIDs and encrypted
+key hash, real public API returns three products/two offers each. Full Pytest
+passes `1028 passed, 66 skipped` with a fresh dedicated temporary directory and
+cache disabled; the initial run hit eight existing OS-temp permission errors.
+MyPy passes `588` files. No Python application source changed; Ruff is not a
+PowerShell checker. The pre-existing Starlette/httpx warning remains.
+
+This command deliberately does not start price polling: run the existing
+guarded `scripts/run_epic25_price_refresh.py` separately when live refresh is
+desired. No live refresh, new seller publication, price guarantee or reboot
+autostart is claimed by this startup verification. The November candidate
+prices remain historical, pending fresh source evidence and explicit approval.
+
 Do not recreate, reseed or drop the source database to restart the site. Start
 Docker Desktop if necessary and start the existing PostgreSQL container. Supply
 the local target connection URL through `DATABASE_URL`, keep administration
