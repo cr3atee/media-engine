@@ -165,6 +165,14 @@ async def verify(url: str) -> int:
                     canonical_product_id=None,
                     activation_conditions=None,
                 )
+                if offer.marketplace == "ggsel":
+                    fresh = replace(
+                        fresh,
+                        url=(
+                            "https://ggsel.net/en/catalog/product/"
+                            f"offline-translated-title-{offer.external_id}"
+                        ),
+                    )
                 result = await make_runner(
                     integration, (fresh, replace(fresh, external_id="offline-extra"))
                 ).run(integration.source_url or "")
@@ -177,6 +185,11 @@ async def verify(url: str) -> int:
                     stored == replace(offer, price=offer.price + 1),
                 )
                 check("unapproved offers not persisted", result.offers_persisted == 1)
+                if offer.marketplace == "ggsel":
+                    check(
+                        "translated GGSEL slug never overwrites reviewed URL",
+                        stored is not None and stored.url == offer.url,
+                    )
                 check(
                     "history observed without deactivation",
                     result.snapshots_persisted == 1 and result.offers_deactivated == 0,
