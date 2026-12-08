@@ -249,12 +249,16 @@ def test_slug_exception_does_not_allow_title_or_seller_changes() -> None:
         provider, initial = await _seed()
         old = replace(initial, url="https://ggsel.net/en/catalog/product/old-title-100")
         await provider.offers.save(TENANT, old)
-        for field in ("title", "seller_id", "seller_name", "source_category_id"):
+        for changed in (
+            replace(old, title="changed"),
+            replace(old, seller_id="changed"),
+            replace(old, seller_name="changed"),
+            replace(old, source_category_id="changed"),
+        ):
             fresh = replace(
-                old,
+                changed,
                 url="https://ggsel.net/en/catalog/product/new-title-100",
                 price=Decimal("80"),
-                **{field: "changed"},
             )
             with pytest.raises(PriceRefreshScopeError):
                 await _run(provider, (fresh,))
