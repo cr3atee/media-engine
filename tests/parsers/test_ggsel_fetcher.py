@@ -61,7 +61,7 @@ def test_fetcher_traverses_complete_category() -> None:
         "limit": 60,
         "page": 1,
         "sort": "sortByRec",
-        "currency": "wmz",
+        "currency": "USD",
         "content_type_ids": [],
         "search_after": [],
         "with_filters": False,
@@ -74,6 +74,26 @@ def test_fetcher_traverses_complete_category() -> None:
         "platforms": [],
     }
     assert client.posts[1]["json"]["page"] == 2
+
+
+@pytest.mark.parametrize(
+    ("url", "currency"),
+    [
+        ("https://ggsel.net/en/catalog/exitlag", "USD"),
+        ("https://ggsel.net/catalog/exitlag", "RUB"),
+    ],
+)
+def test_category_requests_use_current_iso_currency_codes(
+    url: str, currency: str
+) -> None:
+    """The API rejects legacy WebMoney codes with HTTP 422."""
+    client = _QueueHttpClient([page([product(1)], total=1)])
+    result = run_async(
+        GGSelFetcher(cast(HttpClient, client)).fetch_complete_category(url)
+    )
+    assert result.evidence.complete
+    assert client.posts[0]["json"]["currency"] == currency
+    assert result.items[0]["price_wmr"] == "790"
 
 
 def test_fetcher_rejects_duplicate_products_across_pages() -> None:

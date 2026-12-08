@@ -4,6 +4,21 @@
 
 This document records the current implementation state of MediaEngine.
 
+## Source Verification Update (2026-12-08)
+
+GGSEL category currency parameter repaired after real HTTP 422 validation:
+the API accepts ISO `USD`/`RUB`, not legacy `wmz`/`wmr`. Raw price normalization
+and reviewed-source guards stay unchanged. Full tests `1031 passed, 66 skipped`,
+MyPy `588`, focused GGSEL `30`, Ruff/format pass. November shortlist is not
+approved: ExitLag candidate is now `459 RUB` against an observed original
+seller at `449 RUB`, and Duolingo FunPay candidate is absent from 319 rows.
+Original ExitLag title/URL changed; original GGSEL Duolingo is absent from its
+29-item response. Two one-shot batches refreshed only 2/6 approved sources;
+four failures retain saved prices/failure evidence, not fake successful refreshes.
+Public scope remains three products/six links. No new seller, source metadata
+or condition profile was approved. See `EPIC_25_LOCAL_RELEASE.md` for limits.
+The preceding dates and prices below remain historical, not current guarantees.
+
 ## Current MVP Operation (2026-11-27)
 
 The read-only candidate follow-up confirms three public products/six linked

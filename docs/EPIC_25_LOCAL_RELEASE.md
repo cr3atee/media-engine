@@ -4,6 +4,56 @@ Initial launch verified on 2026-11-22; bounded price-refresh update verified on
 2026-11-25. The user explicitly selected a local launch, not a VDS or
 public-domain deployment. Dated publication prices below are historical.
 
+## Source Refresh Recheck (2026-12-08)
+
+Attempting to prepare the November shortlist exposed a real GGSEL API change:
+category requests with legacy `wmz`/`wmr` currency codes return HTTP 422 with
+`The selected currency is invalid`. Controlled requests with `USD` and `RUB`
+return HTTP 200. The fetcher now sends these ISO codes for English/Russian
+categories respectively. Response price fields and normalizer arithmetic remain
+unchanged; no currency conversion or relaxed evidence check was added.
+
+Two regression cases cover both languages and preservation of raw `price_wmr`.
+Focused GGSEL tests: `30 passed`; full Pytest `1031 passed, 66 skipped`, MyPy
+`588`, changed-file Ruff/format and whitespace checks pass. The existing
+Starlette/httpx warning remains. No schema or dependency changes.
+
+Live approved-offer refresh was attempted before and after the correction.
+Both batches refreshed two of six exact sources (FunPay ExitLag/Duolingo) and
+reported four failures, returning a nonzero launcher result. Failed sources
+retain saved prices and expose failure timestamps; these batches are not
+reported as six successful fresh quotes. After correction, two GGSEL sources
+reach the normal reviewed-source guard rather than failing with HTTP 422;
+the third still fails retrieval. Spotify FunPay also fails the source guard.
+The Scheduler reports completion of the batch itself, not success of every
+integration; the launcher's failed-integration count remains the relevant result.
+
+Additional read-only exact-ID category checks establish:
+
+- GGSEL ExitLag returns 108 parsed items with complete response coverage.
+  Approved ID `5077855` is present at `449 RUB`, but its title now says Russia
+  rather than the previous Russia-plus-other-countries title and its URL slug
+  changed. The existing metadata guard correctly prevents a silent rewrite.
+- Candidate ExitLag `103758568` is present at `459 RUB`, not November's
+  `449/539 RUB`. It is no longer cheaper than the currently observed approved
+  seller. Both quotes are source observations, not newly persisted prices.
+- GGSEL Duolingo returns 29 items; approved `103585387` is absent. Do not infer
+  permanent deletion or substitute a new seller automatically.
+- FunPay Duolingo returns 319 active parsed items; candidate `82141660` is absent.
+  Its old `10/30 RUB` prices cannot support publication now.
+
+No November candidate was approved or promoted. The public catalog remains
+three products/six source links; no products, links, source metadata or condition
+profiles were rewritten. Two real price-history observations per batch were
+persisted through the existing pipeline. Exact approved scope preflight passes.
+Network evidence is stored outside Git in OS-local temporary artifacts.
+
+Next publication work requires current source evidence and explicit re-review
+of changed seller terms/metadata, not bypassing the guard, inventing availability
+or adding the historical shortlist merely to fill the catalog. No periodic
+worker was running during these two one-shot batches; this operation does not
+claim reboot-autostart or unattended polling restored. No AI/Telegram call ran.
+
 ## Interface Copy Cleanup (2026-12-08)
 
 Removed redundant marketing/introductory copy from the working catalog and
