@@ -4,6 +4,27 @@ Initial launch verified on 2026-11-22; bounded price-refresh update verified on
 2026-11-25. The user explicitly selected a local launch, not a VDS or
 public-domain deployment. Dated publication prices below are historical.
 
+## Interface Copy Cleanup (2026-12-08)
+
+Removed redundant marketing/introductory copy from the working catalog and
+cabinet: hero eyebrow/description, review-rule block, repeated section kickers,
+queue explanations, metric suffixes and duplicate marketplace/similarity labels.
+The login now says simply "Вход". The compact intro uses existing design tokens.
+No new styling system, business behavior, data, approval or source changed.
+Form labels, accessible logo names, errors, source conditions, saved-price and
+price-only caveats, confirmation consequences and security warnings remain.
+The separate developer preview keeps its explicit preview identification.
+
+Verification: focused terminal tests `47`, full Pytest `1029 passed, 66 skipped`,
+MyPy `588`, changed-test Ruff/format and JS syntax pass. Actual desktop/mobile
+catalog, login and private queue checked in a separate browser: three catalog
+cards, fifteen private offers/six links/nine proposals, no horizontal overflow,
+runtime/CSP errors or review decisions submitted. Screenshots inspected; final
+rendered nine accessible marketplace logos and duplicate-label removal pass.
+The older fixture browser suite stops on its pre-existing obsolete `.resolve`
+button selector; it is not claimed fully passed or repaired by this copy task.
+The existing Starlette/httpx warning remains.
+
 ## Candidate Source Recheck (2026-11-27)
 
 Read-only recheck of the nine private candidates found six description pages

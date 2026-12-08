@@ -81,24 +81,13 @@
       <section class="review-intro">
         <div>
           <h1>Личный кабинет</h1>
-          <p class="lead">
-            Управляйте каталогом и доступом в одном месте.
-          </p>
         </div>
-        <aside class="review-rule" aria-label="Правило проверки">
-          <strong>Правило проверки</strong>
-          <p>
-            Исходные данные объявления не редактируются. Решение сохраняется
-            вместе с причиной.
-          </p>
-        </aside>
       </section>
 
       <section class="auth-layout" id="authArea">
         <form class="login-card" id="loginForm">
           <div>
-            <h2>С возвращением</h2>
-            <p class="form-hint">Войдите в свой аккаунт Market Terminal.</p>
+            <h2>Вход</h2>
           </div>
           <label for="emailInput">
             <span>Электронная почта</span>
@@ -160,10 +149,9 @@
 
       <section id="productAccess" class="product-access" aria-labelledby="accessTitle" hidden>
         <header class="workspace-heading">
-          <div><p class="section-label">Администрирование</p><h2 id="accessTitle" tabindex="-1">Управление доступом</h2></div>
+          <div><h2 id="accessTitle" tabindex="-1">Управление доступом</h2></div>
           <button id="accessClose" type="button" class="ghost-button">Закрыть раздел</button>
         </header>
-        <p class="form-hint">Выберите аккаунт и назначьте ему роль в приложении.</p>
         <form id="accessLookup" class="access-lookup">
           <label for="accessUserId">ID аккаунта<input id="accessUserId" name="user_id" required autocomplete="off" spellcheck="false" placeholder="UUID аккаунта" /></label>
           <button id="accessLoad" class="ghost-button" type="submit">Найти аккаунт</button>
@@ -193,7 +181,6 @@
       <section id="offerLifecycle" class="offer-lifecycle" aria-labelledby="offerLifecycleTitle" hidden>
         <header class="workspace-heading">
           <div>
-            <p class="section-label">Каталог</p>
             <h2 id="offerLifecycleTitle" tabindex="-1">Управление объявлением</h2>
           </div>
           <button id="offerLifecycleClose" type="button" class="ghost-button">Закрыть раздел</button>
@@ -248,7 +235,6 @@
                 placeholder="Например: ссылка площадки возвращает 404 или продавец снял объявление."
               ></textarea>
             </label>
-            <p class="form-hint">Причина сохранится в неизменяемом журнале действий.</p>
             <div class="review-actions">
               <button id="offerLifecycleRetry" class="ghost-button" type="button" hidden>Повторить запрос</button>
               <button id="offerLifecycleAction" class="danger-button" type="submit">Скрыть объявление</button>
@@ -259,7 +245,7 @@
 
       <section id="activationReview" class="offer-lifecycle" aria-labelledby="activationTitle" hidden>
         <header class="workspace-heading">
-          <div><p class="section-label">Каталог</p><h2 id="activationTitle" tabindex="-1">Условия активации</h2></div>
+          <div><h2 id="activationTitle" tabindex="-1">Условия активации</h2></div>
           <button id="activationClose" type="button" class="ghost-button">Закрыть раздел</button>
         </header>
         <form id="activationLookup" class="offer-lifecycle-lookup">
@@ -305,10 +291,9 @@
 
       <section id="diagnosticJournal" class="diagnostic-journal" aria-labelledby="diagnosticsTitle" hidden>
         <header class="workspace-heading">
-          <div><p class="section-label">Администрирование</p><h2 id="diagnosticsTitle" tabindex="-1">Журнал ошибок</h2></div>
+          <div><h2 id="diagnosticsTitle" tabindex="-1">Журнал ошибок</h2></div>
           <button id="diagnosticsClose" type="button" class="ghost-button">Закрыть раздел</button>
         </header>
-        <p class="form-hint">Без паролей, токенов, содержимого форм и адресных параметров. Повторы одной ошибки объединяются.</p>
         <form id="diagnosticsFilters" class="diagnostics-filters">
           <label for="diagnosticsSeverity">Важность<select id="diagnosticsSeverity"><option value="">Все</option><option value="critical">Критическая</option><option value="error">Ошибка</option><option value="warning">Предупреждение</option></select></label>
           <label for="diagnosticsSource">Источник<select id="diagnosticsSource"><option value="">Все</option><option value="backend">Backend</option><option value="frontend">Интерфейс</option></select></label>
@@ -332,7 +317,6 @@
       >
         <header class="workspace-heading">
           <div>
-            <p class="section-label">Рабочая очередь</p>
             <h1>Решения по каталогу</h1>
           </div>
           <div class="workspace-context">
@@ -347,22 +331,18 @@
           <div class="review-metric">
             <dt>Все объявления</dt>
             <dd id="offerCount">0</dd>
-            <small>получено</small>
           </div>
           <div class="review-metric">
             <dt>Связано</dt>
             <dd id="linkedOfferCount">0</dd>
-            <small>в каталоге</small>
           </div>
           <div class="review-metric">
             <dt>На проверке</dt>
             <dd id="candidateCount">0</dd>
-            <small>совпадений</small>
           </div>
           <div class="review-metric">
             <dt>Новые товары</dt>
             <dd id="proposalCount">0</dd>
-            <small>предложений</small>
           </div>
         </dl>
 
@@ -412,7 +392,6 @@
         >
           <header class="classification-heading">
             <div>
-              <p class="section-label">Структура каталога</p>
               <h2 id="catalogClassificationTitle">Категории площадок</h2>
             </div>
             <span class="classification-total">
@@ -420,10 +399,6 @@
               правил
             </span>
           </header>
-          <p class="panel-copy">
-            Свяжите фактическую категорию источника с разделом игры. Названия
-            объявлений не используются для автоматического угадывания.
-          </p>
           <form class="classification-form" id="classificationForm">
             <label for="classificationIntegration">
               <span>Подключение</span>
@@ -469,7 +444,6 @@
 
         <section class="queue-toolbar" aria-label="Фильтры очередей">
           <div class="queue-toolbar-copy">
-            <p class="section-label">Фильтр очереди</p>
             <strong id="filterSummary">Показаны все объявления</strong>
           </div>
           <label for="queueSearchInput">
@@ -500,15 +474,10 @@
           >
             <div class="panel-heading">
               <span>
-                <p class="section-label">Пограничные совпадения</p>
                 <h2 id="reviewCandidatesTitle">Подтвердить или отклонить</h2>
               </span>
               <span class="queue-marker">Проверка</span>
             </div>
-            <p class="panel-copy">
-              Сравните объявление слева с товаром справа. Проверьте платформу,
-              издание и способ получения перед подтверждением связи.
-            </p>
             <div
               class="review-list"
               id="candidateList"
@@ -537,15 +506,10 @@
           >
             <div class="panel-heading">
               <span>
-                <p class="section-label">Совпадение не найдено</p>
                 <h2 id="productProposalsTitle">Создать или связать</h2>
               </span>
               <span class="queue-marker warning">Новый товар</span>
             </div>
-            <p class="panel-copy">
-              Можно создать товар из исходного названия или связать объявление
-              только с показанным ближайшим товаром.
-            </p>
             <div
               class="review-list proposal-grid"
               id="proposalList"
