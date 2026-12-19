@@ -162,6 +162,7 @@ main { min-height: 62vh; padding-top: 24px; outline: none; }
 .card-copy h3 { font-size: 20px; margin-bottom: 4px; }
 .card-copy > p { color: var(--muted); font-size: 14px; }
 .card-price { display: block; margin-top: 14px; font-size: 14px; font-weight: 550; }
+.saved-price-note { display: inline-block; color: #eac48a; font-size: 13px; font-weight: 500; }
 .card-copy .subtle { margin-top: 4px; }
 .offer-footprint { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 16px; }
 .marketplace-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }

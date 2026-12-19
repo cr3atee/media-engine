@@ -516,6 +516,8 @@ try {
   const comparisonPayload = await comparisonResponse.json();
   const expectedComparisonText = comparisonPayload.status === "currency_mismatch"
     ? "Цены в разных валютах"
+    : comparisonPayload.best_offer && comparisonPayload.offers.some(offer => offer.source_failed_at)
+      ? "Минимум по сохранённым ценам"
     : comparisonPayload.status === "price_only"
       ? "Минимальная цена в подборке"
       : comparisonPayload.best_offer
@@ -646,7 +648,9 @@ try {
         });
       })()`);
       await check(`${pair.title} comparison warns only about actual source failures`, `Boolean(document.querySelector('#comparisonCard .comparison-refresh-warning')) === ${comparison.offers.some(offer=>offer.source_failed_at != null)}`);
-      await check(`${pair.title} comparison is price-only without blocking unknown terms`, 'document.querySelector("#comparisonCard h3")?.textContent==="Минимальная цена в подборке" && document.querySelector("#comparisonCard").textContent.includes("не прибыль")');
+      const heading = comparison.offers.some(offer => offer.source_failed_at)
+        ? "Минимум по сохранённым ценам" : "Минимальная цена в подборке";
+      await check(`${pair.title} comparison is price-only without blocking unknown terms`, `document.querySelector("#comparisonCard h3")?.textContent===${JSON.stringify(heading)} && document.querySelector("#comparisonCard").textContent.includes("не прибыль")`);
       const displayedSpread = Number(comparison.differences[0].absolute_difference).toLocaleString("ru-RU", {minimumFractionDigits:2,maximumFractionDigits:2}).replace(/\s/g, "");
       await check(`${pair.title} comparison renders the stored API spread`, `document.querySelector('#comparisonCard').textContent.replace(/\\s/g,'').includes(${JSON.stringify(displayedSpread)})`);
       await evaluate('document.querySelector("#comparisonCard").scrollIntoView({block:"center",behavior:"instant"})');

@@ -1,6 +1,6 @@
 /** Offline fixtures for the shared renderer; no marketplace or backend calls. */
 import assert from "node:assert/strict";
-import { offerFreshness, comparisonFreshness } from "../app/web/market_terminal/preview/presentation.js";
+import { offerFreshness, comparisonFreshness, comparisonHeading, savedPriceNote } from "../app/web/market_terminal/preview/presentation.js";
 
 const observed = { price_observed_at: "2026-11-25T06:00:00Z", source_failed_at: null };
 const failed = { ...observed, source_failed_at: "2026-11-25T06:05:00Z" };
@@ -8,6 +8,11 @@ let checks = 0;
 function check(condition, name) { assert(condition, name); checks++; }
 
 const unknownHtml = offerFreshness({});
+check(savedPriceNote(null) === "" && savedPriceNote(observed) === "", "No warning without a failed source");
+check(savedPriceNote(failed).includes('datetime="2026-11-25T06:00:00.000Z"'), "Card dates the price, not the failed check");
+check(savedPriceNote({ ...failed, price_observed_at: null }).includes("сохранённая цена"), "No invented date");
+check(comparisonHeading({ offers: [observed, failed] }) === "Минимум по сохранённым ценам", "No live recommendation after partial failure");
+check(comparisonHeading({ status: "price_only", offers: [observed] }) === "Минимальная цена в подборке", "Retain observed price label");
 check(unknownHtml.includes('data-refresh-state="unknown"'), "Missing evidence remains unknown");
 check(unknownHtml.includes("Время проверки цены неизвестно"), "Unknown evidence is explained");
 check(!unknownHtml.includes("<time"), "No invented timestamp");
@@ -30,6 +35,7 @@ for (const value of ["invalid", '<img src=x onerror="alert(1)">', "2026-11-25T06
   check(!html.includes("<img"), "Untrusted evidence cannot inject HTML");
 }
 for (const value of ["2026-11-25T05:59:00Z", observed.price_observed_at]) {
+  check(savedPriceNote({ ...observed, source_failed_at: value }) === "", "Recovered card drops the note");
   check(!offerFreshness({ ...observed, source_failed_at: value }).includes("offer-refresh-warning"), "Old failure does not mask a new observation");
 }
 check(offerFreshness({ source_failed_at: failed.source_failed_at }).includes('data-refresh-state="failed"'), "Failure without known observation is still explained");

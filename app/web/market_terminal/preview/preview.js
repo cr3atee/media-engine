@@ -1,5 +1,5 @@
 /** Read-only design preview. Role switches and review actions never grant access or write data. */
-import { artwork, brands, brandMark, comparisonFreshness, escapeHtml, handleImageError, infoFor, offerFootprint, offerFreshness, productImage, money } from "./presentation.js";
+import { artwork, brands, brandMark, comparisonFreshness, comparisonHeading, escapeHtml, handleImageError, infoFor, offerFootprint, offerFreshness, productImage, money, savedPriceNote } from "./presentation.js";
 const root = "/terminal/preview";
 const api = "/api/v1/public";
 const main = document.querySelector("#main");
@@ -104,7 +104,7 @@ function productCard(product, params) {
   return `<a class="product-card" data-nav href="${escapeHtml(link(query))}">
     <div class="card-image">${productImage(art, "", 512, true)}<span class="art-label">${escapeHtml(art.label)}</span></div>
     <div class="card-copy"><h3>${escapeHtml(art.title)}</h3><p>${escapeHtml(art.subtitle)}</p>
-      <span class="card-price">${escapeHtml(price)} <span aria-hidden="true">↗</span></span>
+      <span class="card-price">${escapeHtml(price)} ${savedPriceNote(product.best_offer)} <span aria-hidden="true">↗</span></span>
       ${offerFootprint(product)}
     </div></a>`;
 }
@@ -157,7 +157,7 @@ function productMarkup(product, comparison, params) {
     <details class="original-name"><summary>Исходное название товара</summary><p>${escapeHtml(product.name)}</p>${artwork[product.id] ? '<p>Краткий заголовок подготовлен для макета. Название в каталоге не изменено.</p>' : ""}</details></div></section>
     <section id="offers" aria-labelledby="offersTitle"><div class="offers-heading"><h2 id="offersTitle">Предложения площадок</h2></div>
     ${comparisonFreshness(comparison)}
-    ${mismatch ? '<p class="notice"><span aria-hidden="true">ⓘ</span><span><strong>Цены в разных валютах.</strong> Мы показываем их без пересчёта и не выбираем общее самое дешёвое предложение.</span></p>' : activationNotice ? `<p class="notice neutral">${escapeHtml(activationNotice)}</p>` : comparison.best_offer ? `<p class="notice neutral">${priceOnly ? "Минимальная цена в подборке" : "Лучшее предложение по результату сравнения"}: ${escapeHtml(money(comparison.best_offer))} · ${escapeHtml(marketplaceName(comparison.best_offer.marketplace))}${priceOnly ? ". Условия активации проверены не полностью. Показана разница цен, не прибыль." : ""}</p>` : '<p class="notice neutral">Лучшее предложение пока не определено. Проверьте цену, валюту и условия каждого объявления.</p>'}
+    ${mismatch ? '<p class="notice"><span aria-hidden="true">ⓘ</span><span><strong>Цены в разных валютах.</strong> Мы показываем их без пересчёта и не выбираем общее самое дешёвое предложение.</span></p>' : activationNotice ? `<p class="notice neutral">${escapeHtml(activationNotice)}</p>` : comparison.best_offer ? `<p class="notice neutral">${comparisonHeading(comparison)}: ${escapeHtml(money(comparison.best_offer))} · ${escapeHtml(marketplaceName(comparison.best_offer.marketplace))}${priceOnly ? ". Условия активации проверены не полностью. Показана разница цен, не прибыль." : ""}</p>` : '<p class="notice neutral">Лучшее предложение пока не определено. Проверьте цену, валюту и условия каждого объявления.</p>'}
     ${comparison.offers.length ? comparison.offers.map(offerRow).join("") : '<div class="empty"><h2>Предложений пока нет</h2><p>Товар есть в каталоге, но доступные предложения ещё не получены.</p></div>'}
     <p class="detail-note">Покупка проходит на выбранной площадке. Проверьте регион активации, платформу и способ получения перед оплатой.</p></section>`;
 }

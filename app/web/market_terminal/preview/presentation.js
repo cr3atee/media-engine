@@ -56,8 +56,26 @@ export function offerFreshness(offer) {
   </div>`;
 }
 
+export function savedPriceNote(offer) {
+  if (!offer) return "";
+  const { observed, failure } = offerRefreshEvidence(offer);
+  if (!failure) return "";
+  if (!observed) return '<span class="saved-price-note">сохранённая цена</span>';
+  const label = observed.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+  return `<time class="saved-price-note" datetime="${observed.toISOString()}">на ${label}</time>`;
+}
+
+function hasFailedSource(comparison) {
+  return (comparison.offers ?? []).some(offer => offerRefreshEvidence(offer).failure);
+}
+
+export function comparisonHeading(comparison) {
+  if (hasFailedSource(comparison)) return "Минимум по сохранённым ценам";
+  return comparison.status === "price_only" ? "Минимальная цена в подборке" : "Лучшее предложение";
+}
+
 export function comparisonFreshness(comparison) {
-  return (comparison.offers ?? []).some(offer => offerRefreshEvidence(offer).failure)
+  return hasFailedSource(comparison)
     ? '<p class="comparison-refresh-warning">Часть цен не обновилась. Сравнение использует сохранённые цены.</p>'
     : "";
 }
