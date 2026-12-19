@@ -4,6 +4,8 @@ import {
   catalogHubInfo,
   catalogSectionName,
   comparisonFreshness,
+  comparisonHeading,
+  savedPriceNote,
   handleImageError,
   infoFor,
   offerFootprint,
@@ -632,7 +634,7 @@ function renderProducts(products) {
         <a class="product-card" href="${escapeHtml(url.href)}" data-product-id="${escapeHtml(product.id)}">
           <div class="card-image">${productImage(art, "", 512, true)}<span class="art-label">${escapeHtml(art.label)}</span></div>
           <div class="card-copy"><h3>${escapeHtml(art.title)}</h3><p>${escapeHtml(art.subtitle)}</p>
-            <span class="card-price">${bestOffer ? moneyHtml(bestOffer.price, bestOffer.currency) : "Все цены в сравнении"} <span aria-hidden="true">↗</span></span>
+            <span class="card-price">${bestOffer ? moneyHtml(bestOffer.price, bestOffer.currency) : "Все цены в сравнении"} ${savedPriceNote(bestOffer)} <span aria-hidden="true">↗</span></span>
             ${offerFootprint(product)}
           </div>
         </a>
@@ -918,7 +920,7 @@ function renderComparison(comparison) {
   elements.comparisonCard.innerHTML = `
     <p class="eyebrow">${escapeHtml(comparisonStatusLabel(comparison.status))}</p>
     ${comparisonFreshness(comparison)}
-    <h3>${priceOnly ? "Минимальная цена в подборке" : "Лучшее предложение"}</h3>
+    <h3>${comparisonHeading(comparison)}</h3>
     <p class="price">${moneyHtml(comparison.best_offer.price, comparison.best_offer.currency)}</p>
     <p>${escapeHtml(comparison.best_offer.marketplace)} / ${escapeHtml(comparison.best_offer.title ?? "")}</p>
     ${priceOnly ? '<p class="soft-label">Условия активации проверены не полностью. Показана разница цен, не прибыль.</p>' : ""}
