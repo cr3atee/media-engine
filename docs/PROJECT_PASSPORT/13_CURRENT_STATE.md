@@ -4,7 +4,27 @@
 
 This document records the current implementation state of MediaEngine.
 
+## Local refresh (2026-12-19)
+
+Three products, six linked offers. GGSEL Duolingo and Spotify and FunPay
+ExitLag refreshed; the other three prices remain saved observations.
+Discovery prefers observations without a newer failure and still excludes
+all linked identities. Spotify FunPay 57701112 was approved for comparison
+but remains private: absent from the category and its title changed.
+See `EPIC_25_LOCAL_RELEASE.md` for the latest verification.
+
 ## Source Verification Update (2026-12-08)
+
+Replacement research found no unambiguous monthly Super key in the current
+29-item GGSEL Duolingo category; annual/mixed-duration offers remain excluded.
+Spotify FunPay `57701112` from Ibrosky33 is now staged privately at a verified
+`157.35 RUB`, for Individual-month renewal on existing accounts. Full conditions
+remain unknown; approval and later recheck are recorded above. Two other
+cheap Spotify candidates have Egypt/account-access/VPN constraints and were not
+staged. Private queue is now sixteen offers/six links/three products/six decisions,
+ten pending. Intake replay skips the identity; public records remain unchanged,
+three products/six offers. No source was retired, replaced or approved. Current
+source links/evidence limits: `EPIC_25_LOCAL_RELEASE.md#replacement-shortlist-2026-12-08`.
 
 A later exact-ID diagnosis and narrow URL recovery restored GGSEL Spotify:
 its slug changed but stable ID/title/seller/category/currency did not. The price
