@@ -4,6 +4,64 @@ Initial launch verified on 2026-11-22; bounded price-refresh update verified on
 2026-11-25. The user explicitly selected a local launch, not a VDS or
 public-domain deployment. Dated publication prices below are historical.
 
+## Local recheck (2026-12-19)
+
+All six approved sources ran. GGSEL Duolingo (65 RUB, previously 50),
+GGSEL Spotify (250) and FunPay ExitLag (754.58) refreshed. GGSEL ExitLag,
+FunPay Duolingo and FunPay Spotify failed scope checks; their saved prices
+are not current quotes. No source was removed.
+
+The user approved Spotify FunPay 57701112 for comparison. Revalidation
+blocked publication: absent from 1,438 parsed category rows; the direct
+page still names Ibrosky33 but no longer specifies old-account renewal
+in its title. The original 157.35 RUB quote was not reconfirmed.
+
+Discovery now prefers observed prices without a subsequent source failure
+per product, retaining every linked identity for exclusion. When none qualify,
+the saved baseline remains a research reference only. The Spotify baseline
+changed from 163.97 to 250 RUB; a read-only scan found 9 cheaper GGSEL
+and 93 cheaper FunPay candidates, not verified equivalents or resale profits.
+Verified with 56 focused tests including isolated PostgreSQL intake and
+68 synthetic refresh checks on a separate restored catalog.
+
+## Replacement Shortlist (2026-12-08)
+
+A read-only review of the two missing-source categories found no unambiguous
+one-month Duolingo Super key in the 29-item GGSEL response: almost all titles
+are annual, and the remaining multi-duration title advertises both one and
+twelve months. The existing strict duration filter correctly returns zero;
+it was not weakened and no annual product was added to the monthly assortment.
+
+FunPay Spotify returned 1502 active parsed offers, 302 monthly screened rows.
+Existing price selection produced these three research candidates:
+
+| Source | Observed RUB | Seller / detail evidence |
+| --- | ---: | --- |
+| [57701112](https://funpay.com/lots/offer?id=57701112) | 157.35 | Ibrosky33; Individual month, renewal for existing accounts; brief seller description claims email-based fulfillment and no VPN, but region/full account requirements are not established |
+| [21964871](https://funpay.com/lots/offer?id=21964871) | 164.23 | Plumbure; changes account region to Egypt, requires no active subscription, uses account email/login code; possible Egypt VPN, regional feature limitations |
+| [48132628](https://funpay.com/lots/offer?id=48132628) | 164.26 | MidnightEuphoria; Egypt-region account activation with account access, possible VPN, unavailable regional features and additional seller restrictions |
+
+All three detail pages returned HTTP 200 and expected description sections.
+Source claims are not independently purchased/tested or verified conditions.
+The changed ExitLag GGSEL `5077855` detail also returns HTTP 200 and describes
+license-key activation, but does not restore evidence for the old multi-country
+title. The title-drift guard remains in force; no source metadata was rewritten.
+
+Only Spotify `57701112` was staged through the existing private review intake
+after a second exact-ID/seller/price check. It remains unlinked with unknown
+activation conditions. Replay returned `already_known`, not a duplicate.
+Private state is now **16 offers / 6 links / 3 products / 6 decisions /
+10 pending**. Public offer records are identical before/after intake, still
+three products/six links. No canonical review or release was applied, and no
+old source was retired. See the local recheck above for the approval outcome.
+
+This operation reuses parsers, screening, selector, repository scopes and human
+queue without application-code, migration, dependency or AI/Telegram changes.
+Captured source details, full Duolingo response and intake/replay evidence are
+local temporary artifacts outside Git. These point-in-time prices must be
+revalidated before publication; neither marketplace-wide minimum nor profit
+or full activation equivalence is claimed.
+
 ## Same-Identity GGSEL URL Recovery (2026-12-08)
 
 A read-only four-source diagnosis confirms Spotify GGSEL `102361507` is still

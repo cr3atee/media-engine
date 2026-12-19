@@ -1,4 +1,4 @@
-"""Run the bounded local six-offer price refresh through existing runtime services."""
+"""Run the exact approved local offer refresh through existing runtime services."""
 
 # ruff: noqa: E402
 from __future__ import annotations
@@ -110,7 +110,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 async def load_refresh_targets(
     scope: RepositoryScopeFactory,
 ) -> dict[UUID, dict[str, UUID]]:
-    """Require the exact retained six links and their existing source mappings."""
+    """Require the exact approved links and their existing source mappings."""
     async with scope() as repos:
         offers = await repos.offers.list_by_tenant(TENANT_ID)
         products = await repos.canonical_products.list_by_tenant(TENANT_ID)
@@ -148,8 +148,8 @@ async def load_refresh_targets(
             ):
                 raise ValueError("An approved source integration changed.")
             targets.setdefault(integration.id, {})[offer.external_id] = product_id
-        if len(targets) != 6:
-            raise ValueError("Expected six separate curated source integrations.")
+        if len(targets) != len(APPROVED_OFFERS):
+            raise ValueError("Expected one curated integration per approved offer.")
         return targets
 
 
@@ -176,7 +176,8 @@ async def run(arguments: argparse.Namespace, url: str) -> int:
         targets = await load_refresh_targets(components.repository_scope_factory)
         if arguments.check:
             print(
-                "PASS read-only preflight: three products, six reviewed offers/sources."
+                f"PASS read-only preflight: three products, {len(APPROVED_OFFERS)} "
+                "reviewed offers/sources."
             )
             return 0
         if os.getenv(LIVE_ENV) != LIVE_GUARD:
@@ -269,9 +270,9 @@ def service_result_succeeded(result: object) -> bool:
 
     return (
         isinstance(result, MarketplaceIntegrationExecutionBatch)
-        and result.selected_integrations == 6
+        and result.selected_integrations == len(APPROVED_OFFERS)
         and result.failed_integrations == 0
-        and result.executed_integrations == 6
+        and result.executed_integrations == len(APPROVED_OFFERS)
     )
 
 

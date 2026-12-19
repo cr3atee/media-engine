@@ -155,6 +155,29 @@ def scan(refs: References, limit: int = 1) -> tuple[CheaperOfferSourceResult, ..
     return asyncio.run(scenario())
 
 
+@pytest.mark.parametrize("has_observation", [False, True])
+def test_failed_quote_does_not_hide_candidates_or_reenter_queue(
+    monkeypatch: pytest.MonkeyPatch, has_observation: bool
+) -> None:
+    mock_sources(monkeypatch, (candidate("1000", "80"), candidate("300", "120")))
+
+    async def scenario() -> CheaperOfferSourceResult:
+        async with HttpClient() as http:
+            results = await CheaperOfferDiscoveryService(http).scan(
+                references(),
+                observed_quotes=frozenset({("funpay", "1001")})
+                if has_observation
+                else frozenset(),
+            )
+            return results[0]
+
+    result = asyncio.run(scenario())
+    assert result.reference_offer.price == Decimal("150" if has_observation else "100")
+    assert [item.offer.external_id for item in result.candidates] == (
+        ["300"] if has_observation else []
+    )
+
+
 @pytest.mark.parametrize("reverse", [False, True])
 def test_price_ranking_not_id_order_and_bounded_top_k(
     monkeypatch: pytest.MonkeyPatch, reverse: bool

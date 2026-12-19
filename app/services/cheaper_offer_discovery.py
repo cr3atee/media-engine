@@ -94,6 +94,7 @@ class CheaperOfferDiscoveryService:
         references: Mapping[str, Sequence[ParsedOffer]],
         *,
         limit_per_source: int = 1,
+        observed_quotes: frozenset[tuple[str, str]] = frozenset(),
     ) -> tuple[CheaperOfferSourceResult, ...]:
         """Scan six known sources outside repository scopes; never write any state."""
         if set(references) != {spec.hub_code for spec in LAUNCH_PRODUCTS}:
@@ -123,7 +124,16 @@ class CheaperOfferDiscoveryService:
                 )
             ):
                 raise ValueError("References must be valid linked product quotes.")
-            selection = self._select(offers)
+            # Keep all linked identities for deduplication, even after a failed refresh.
+            observed = [
+                offer
+                for offer in offers
+                if offer.external_id is not None
+                and (offer.marketplace, offer.external_id) in observed_quotes
+            ]
+            if len({offer.currency for offer in offers}) != 1:
+                raise ValueError("Reference quotes must share a currency.")
+            selection = self._select(observed or offers)
             if selection is None:
                 raise ValueError("Reference quotes must share a currency.")
             baselines[hub] = selection

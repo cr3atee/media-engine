@@ -88,7 +88,10 @@ async def verify(url: str) -> int:
                 for i in await repos.marketplace_integrations.list_by_tenant(TENANT_ID)
                 if i.id in targets
             }
-        check("restored catalog contains six scoped offers", len(original) == 6)
+        check(
+            "restored catalog contains exact approved offers",
+            len(original) == len(APPROVED_OFFERS),
+        )
         async with engine.connect() as conn:
             immutable_before: dict[str, dict[str, str]] = {
                 table: {
@@ -384,7 +387,7 @@ async def verify(url: str) -> int:
                 await process.stop()
             job_result = job.last_result
             check(
-                "all six Scheduler executions succeed",
+                "all approved Scheduler executions succeed",
                 isinstance(job_result, MarketplaceIntegrationExecutionBatch)
                 and job_result.failed_integrations == 0,
             )
@@ -395,8 +398,8 @@ async def verify(url: str) -> int:
             fresh_factory = async_sessionmaker(fresh_engine, expire_on_commit=False)
             fresh_scope = create_postgres_repository_scope(fresh_factory)
             check(
-                "fresh-engine six-offer scope retained",
-                len(await load_refresh_targets(fresh_scope)) == 6,
+                "fresh-engine approved-offer scope retained",
+                len(await load_refresh_targets(fresh_scope)) == len(APPROVED_OFFERS),
             )
             public = create_postgres_public_read_repository_scope(fresh_factory)
             async with public() as public_repos, fresh_scope() as repositories:
@@ -405,9 +408,12 @@ async def verify(url: str) -> int:
                         product_id, TENANT_ID
                     )
                     check(
-                        "fresh public comparison has two durable offers",
+                        "fresh public comparison has all approved durable offers",
                         comparison is not None
-                        and len(comparison.offers) == 2
+                        and len(comparison.offers)
+                        == sum(
+                            value == product_id for value in APPROVED_OFFERS.values()
+                        )
                         and comparison.product is not None
                         and comparison.product.updated_at is not None,
                     )

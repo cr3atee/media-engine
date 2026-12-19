@@ -21,6 +21,9 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from app.database.repository_scope import create_postgres_repository_scope
 from app.database.session import engine as default_engine
 from app.parsers.models import ParsedOffer
+from app.repositories.public_queries.repository_backed import (
+    RepositoryBackedPublicReadRepository,
+)
 from app.runtime.curated_prices import PollingHttpClient
 from app.services.cheaper_offer_discovery import CheaperOfferDiscoveryService
 from app.services.cheaper_offer_review_intake import (
@@ -94,9 +97,27 @@ async def run(arguments: argparse.Namespace) -> int:
                 if offer.catalog_hub_code is None:
                     raise ValueError("Approved source lacks its existing hub mapping.")
                 references.setdefault(offer.catalog_hub_code, []).append(offer)
+            public = RepositoryBackedPublicReadRepository(repositories)
+            observed: set[tuple[str, str]] = set()
+            for group in references.values():
+                product_id = group[0].canonical_product_id
+                if product_id is None:
+                    raise ValueError("Missing approved product.")
+                comparison = await public.get_comparison(product_id, TENANT_ID)
+                if comparison is None:
+                    raise ValueError("Missing approved comparison.")
+                observed.update(
+                    (quote.marketplace, quote.external_id)
+                    for quote in comparison.offers
+                    if quote.external_id is not None
+                    and quote.price_observed_at is not None
+                    and quote.source_failed_at is None
+                )
         async with PollingHttpClient() as http:
             reports = await CheaperOfferDiscoveryService(http).scan(
-                references, limit_per_source=arguments.limit_per_source
+                references,
+                limit_per_source=arguments.limit_per_source,
+                observed_quotes=frozenset(observed),
             )
         intake: tuple[CandidateIntakeResult, ...] = ()
         if arguments.stage_review:
